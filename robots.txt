@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spontaneous-daifuku-3c279b.netlify.app/sitemap.xml
