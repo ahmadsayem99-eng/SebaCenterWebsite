@@ -56,4 +56,26 @@ body{min-height:100vh;background-color:#eaf2ff;background-image:radial-gradient(
 .band{background:linear-gradient(110deg,#e1ecff 0%,#d4e5ff 100%);border-color:#c8d9f2}
 body:has(.contact-heading){background-image:radial-gradient(ellipse at 85% 18%,#cddfff 0%,transparent 44%),linear-gradient(145deg,#f1f7ff,#dce9ff)}
 body:has(.catalog-watermark){background-image:radial-gradient(ellipse at 90% 20%,#d4e5ff 0%,transparent 45%),linear-gradient(155deg,#f2f7ff,#dceaff)}
-@media(max-width:650px){body{background-attachment:scroll}}
+@media(max-width:650px){body{background-attachment:scroll}}@media(min-width:651px) and (max-width:900px) {
+  .header-row { gap: 12px; }
+  .header-actions { gap: 10px; }
+  .header-actions .action span { display: none; }
+  .search { min-width: 160px; }
+  .menu-toggle { display: block; }
+  .nav { display: none; }
+  .nav.open { display: block; }
+  .nav .nav-inner { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; padding-block: 10px; }
+  .nav a { text-align: center; }
+}
+@media(max-width:480px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.form-grid select {
+  width: 100%;
+  border: 1px solid #c7d5e7;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  padding: 8px 10px;
+}

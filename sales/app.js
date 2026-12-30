@@ -1,19 +1,21 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-12';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-14';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
-const path=pages?(params.get('page')||'/'):location.pathname.replace(/\/$/,'')||'/';
-if(pages && path!=='/'){
+const path=pages?(params.get('page')||document.documentElement.dataset.route||'/'):location.pathname.replace(/\/$/,'')||'/';
+if(pages && params.has('page') && path!=='/'){
  const robots=document.createElement('meta');robots.name='robots';robots.content='noindex,follow';document.head.append(robots);
  document.querySelector('link[rel="canonical"]')?.remove();
  document.querySelectorAll('script[type="application/ld+json"],meta[property^="og:"],meta[name^="twitter:"]').forEach(el=>el.remove());
 }
 const app=document.querySelector('#app'), wa='https://wa.me/8801734206585';
-const asset=name=>(pages?'./':'/')+name;
+const siteRoot=new URL('./',import.meta.url);
+const asset=name=>new URL(name,siteRoot).pathname;
 function href(route){
  const u=new URL(route,'https://local.invalid'); if(!pages)return u.pathname+u.search+u.hash;
- if(/^\/categories\/[a-z-]+\/$/.test(u.pathname))return '.'+u.pathname;
- if(u.pathname==='/product'&&u.searchParams.get('id'))return './products/'+encodeURIComponent(u.searchParams.get('id'))+'/';
- const dest=new URL('./',location.href);dest.search=u.search;
+ if(/^\/categories\/[a-z-]+\/$/.test(u.pathname))return new URL('.'+u.pathname,siteRoot).pathname;
+ if(u.pathname==='/product'&&u.searchParams.get('id'))return new URL('products/'+encodeURIComponent(u.searchParams.get('id'))+'/',siteRoot).pathname;
+ if(!u.search && !u.hash && ['/contact','/catalog','/custom-pc','/booking','/cart','/wishlist','/account','/about'].includes(u.pathname)) return new URL(u.pathname.slice(1)+'/',siteRoot).pathname;
+ const dest=new URL(siteRoot);dest.search=u.search;
  if(u.pathname!=='/')dest.searchParams.set('page',u.pathname);
  return dest.pathname+dest.search+u.hash;
 }
@@ -28,14 +30,20 @@ const cartCount=()=>cart().reduce((n,x)=>n+x.quantity,0);
 let catalog=[];
 async function load(){if(pages){catalog=runtime.catalog||[];return}const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()}
 const nav=[['/','Home'],['/catalog','All Products'],[catRoute('laptop'),'Laptops'],[catRoute('desktop'),'Desktops'],[catRoute('accessories'),'Accessories'],['/services','Service & Repair'],['/custom-pc','Custom PC'],['/contact','Contact']];
+function navActive(route){
+ const u=new URL(route,'https://local.invalid');
+ const category=params.get('category')||({'/laptop':'laptop','/desktop':'desktop','/accessories':'accessories'})[path]||'';
+ if(u.pathname==='/catalog')return ['/catalog','/laptop','/desktop','/accessories'].includes(path)&&(!u.searchParams.has('category')||u.searchParams.get('category')===category)&&(!category||u.searchParams.has('category'));
+ return u.pathname===path;
+}
 function shell(content,title='SEBA Sales & Servicing Center'){
- if(!pages||path!=='/')document.title=title==='SEBA Sales & Servicing Center'?title:title+' | SEBA';
+ if(!pages||(path!=='/' && !document.documentElement.dataset.route))document.title=title==='SEBA Sales & Servicing Center'?title:title+' | SEBA';
  app.innerHTML='<a class="skip" href="#main">মূল কনটেন্টে যান</a><div class="utility"><div class="wrap"><span>Chawkbazar, Dhaka · Computer Sales & Service</span><a href="tel:+8801734206585">Call: 01734206585</a></div></div>'+
  '<header class="site-header"><div class="wrap header-row">'+link('/','<span class="brand-mark">S</span><span class="brand-text"><b>SEBA</b><small>SALES & SERVICING CENTER</small></span>','brand')+
  '<form class="search" id="global-search">'+icon('search')+'<input name="q" aria-label="পণ্য খুঁজুন" placeholder="Search products, brands, components…" value="'+esc(path==='/catalog'?(params.get('q')||''):'')+'"><button>Search</button></form>'+
  '<div class="header-actions">'+[['/account','user','Account'],['/wishlist','heart','Wishlist'],['/cart','cart','Cart']].map(([r,i,t])=>link(r,icon(i)+'<span>'+t+'</span>'+(i==='cart'?'<b class="count">'+cartCount()+'</b>':''),'action')).join('')+'</div>'+
  '<button class="menu-toggle" aria-label="Navigation menu" aria-expanded="false">'+icon('menu')+'</button></div>'+
- '<nav class="nav"><div class="wrap nav-inner">'+nav.map(([r,t])=>link(r,t,(r===path&&!r.includes('?')?'active':''))).join('')+'</div></nav></header>'+
+ '<nav class="nav"><div class="wrap nav-inner">'+nav.map(([r,t])=>link(r,t,(navActive(r)?'active':''))).join('')+'</div></nav></header>'+
  '<main id="main" class="'+(['/services','/custom-pc','/about','/booking'].includes(path)?'page-watermark':'')+'">'+content+'</main><footer><div class="wrap footer-grid"><div><h3>SEBA SALES & SERVICING CENTER</h3><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a></div><div><h3>Explore</h3>'+link('/catalog','All products')+link('/services','Service & Repair')+link('/custom-pc','Custom PC Build')+'</div><div><h3>Contact</h3>'+link('/contact','Contact details')+external(wa,'WhatsApp')+external('https://www.facebook.com/sayemmb/','Facebook')+'</div></div><div class="wrap copyright">© '+new Date().getFullYear()+' SEBA Sales & Servicing Center</div></footer><div id="notice" role="status" aria-live="polite"></div>';
  if(pages&&path==='/'){const t=document.querySelector('#seo-directory');if(t)document.querySelector('main').append(t.content.cloneNode(true));}
  document.querySelectorAll('.action').forEach((a,i)=>a.setAttribute('aria-label',['Account','Wishlist','Cart'][i]));
@@ -135,30 +143,36 @@ function form(kind,extra,title,sub){
  return '<section class="form-panel"><h2>'+title+'</h2><p>'+sub+'</p><form class="data-form" data-kind="'+kind+'"><div class="form-grid">'+input('name','নাম','text',true)+input('phone','মোবাইল নম্বর','tel',true)+extra+'</div><button class="btn primary">'+(pages?'WhatsApp অনুরোধ তৈরি করুন':'অনুরোধ জমা দিন')+'</button><p class="result" role="status"></p></form></section>';
 }
 function bindForms(){
- document.querySelectorAll('.data-form').forEach(f=>f.onsubmit=async e=>{
+ document.querySelectorAll('.data-form').forEach(f=>{
+ const phone=f.elements.phone; if(phone){phone.setAttribute('inputmode','tel');phone.setAttribute('autocomplete','tel');phone.placeholder='01XXXXXXXXX';const check=()=>{const v=phone.value.replace(/\s/g,'');phone.setCustomValidity(v && !/^(?:\+?88)?01[3-9]\d{8}$/.test(v)?'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।':'')};phone.addEventListener('input',check);check()}
+ f.onsubmit=async e=>{
   e.preventDefault();const data=Object.fromEntries(new FormData(f)),kind=f.dataset.kind,result=f.querySelector('.result');
   if(kind==='order')data.items=cart();
   if(pages){
    let lines=['SEBA '+kind+' request',...Object.entries(data).filter(([k])=>k!=='items').map(([k,v])=>k+': '+v)];
-   if(kind==='order')for(const row of cart()){const p=catalog.find(x=>x.id===row.id);if(p)lines.push(p.name+' × '+row.quantity+' — '+money(p.price*row.quantity))}
+   if(kind==='order'){let total=0;for(const row of cart()){const p=catalog.find(x=>x.id===row.id);if(p){total+=p.price*row.quantity;lines.push(p.name+' × '+row.quantity+' — '+money(p.price*row.quantity))}}lines.push('পণ্যের মোট মূল্য: '+money(total),'ডেলিভারি খরচ: নিশ্চিত করা হবে')}
    result.innerHTML='WhatsApp খুলে বার্তাটি পাঠান। '+external(whatsapp(lines.join('\n')),'Open WhatsApp →','text-link');return;
   }
   const b=f.querySelector('button');b.disabled=true;
   try{const r=await fetch('/api/requests/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const body=await r.json();if(!r.ok)throw Error(body.error);result.textContent='অনুরোধ জমা হয়েছে। Reference #'+body.id;if(kind==='order'){save('seba-cart',[]);document.querySelector('.count').textContent='0'}f.reset()}
   catch(err){result.textContent='অনুরোধ জমা দেওয়া যায়নি: '+err.message}finally{b.disabled=false}
- });
+ };});
 }
 function cartPage(){
  const rows=cart().map(c=>({...c,p:catalog.find(p=>p.id===c.id)})).filter(c=>c.p);
  shell('<div class="wrap section">'+heading('ORDER REQUEST','Shopping Cart')+(rows.length?
- '<div class="cart-rows">'+rows.map(c=>'<div class="cart-row"><strong>'+link('/product?id='+c.id,esc(c.p.name))+'</strong><span>'+money(c.p.price)+'</span><label>Quantity <input type="number" min="1" max="'+Math.max(1,c.p.stock)+'" value="'+c.quantity+'" data-quantity="'+c.id+'"></label><button class="btn outline" data-remove="'+c.id+'">Remove</button></div>').join('')+'</div><h2>Total '+money(rows.reduce((n,c)=>n+c.quantity*c.p.price,0))+'</h2>'+
- form('order',area('address','ডেলিভারি ঠিকানা',true),'Checkout','অর্ডারের তথ্য পূরণ করুন। স্টক ও ডেলিভারি নিশ্চিত করতে যোগাযোগ করা হবে।'):
+ '<div class="cart-rows">'+rows.map(c=>'<div class="cart-row"><strong>'+link('/product?id='+c.id,esc(c.p.name))+'</strong><span>'+money(c.p.price)+'</span><label>Quantity <input type="number" min="1" max="'+Math.max(1,c.p.stock)+'" value="'+c.quantity+'" data-quantity="'+c.id+'"></label><button class="btn outline" data-remove="'+c.id+'">Remove</button></div>').join('')+'</div><h2>পণ্যের মোট মূল্য '+money(rows.reduce((n,c)=>n+c.quantity*c.p.price,0))+'</h2>'+
+ form('order',area('address','ডেলিভারি ঠিকানা',true)+'<label class="wide">পেমেন্ট পদ্ধতি<select name="payment"><option value="COD">Cash on Delivery (COD)</option></select></label><p class="wide">অনলাইন পেমেন্ট বর্তমানে উপলব্ধ নেই। ডেলিভারি খরচ ও স্টক নিশ্চিত করতে যোগাযোগ করা হবে।</p>','Checkout','অর্ডারের তথ্য পূরণ করুন। WhatsApp-এ অনুরোধ পাঠানোর আগে সারাংশ মিলিয়ে নিন।'):
  empty('আপনার কার্ট খালি।')+link('/catalog','Browse products','btn primary'))+'</div>','Shopping Cart');
  document.querySelectorAll('[data-quantity]').forEach(el=>el.onchange=()=>{const c=cart(),row=c.find(x=>x.id===Number(el.dataset.quantity));if(row){row.quantity=Math.max(1,Math.min(Number(el.max),Math.floor(Number(el.value)||1)));save('seba-cart',c);cartPage()}});
  document.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{save('seba-cart',cart().filter(c=>c.id!==Number(el.dataset.remove)));cartPage()});bindForms();
 }
+function serviceGuides(){
+ if(!pages || !runtime.serviceGuides?.length)return '';
+ return '<section class="section"><h2>সেবার বিস্তারিত</h2><div class="service-grid">'+runtime.serviceGuides.map(g=>'<a class="service-card" href="'+new URL('services/'+g.id+'/',siteRoot).pathname+'"><strong>'+esc(g.title)+'</strong><span>বিস্তারিত দেখুন →</span></a>').join('')+'</div></section>';
+}
 function services(){
- shell('<div class="wrap section">'+heading('SERVICE DESK','Servicing & Repair','আপনার ডিভাইসের সমস্যা অনুযায়ী সার্ভিস বেছে নিন।')+'<div class="service-grid">'+serviceNames.map(s=>link('/booking?service='+encodeURIComponent(s),icon('tool')+'<strong>'+s+'</strong><span>Request service →</span>','service-card')).join('')+'</div></div>','Servicing & Repair');
+ shell('<div class="wrap section">'+heading('SERVICE DESK','Servicing & Repair','আপনার ডিভাইসের সমস্যা অনুযায়ী সার্ভিস বেছে নিন।')+'<div class="service-grid">'+serviceNames.map(s=>link('/booking?service='+encodeURIComponent(s),icon('tool')+'<strong>'+s+'</strong><span>Request service →</span>','service-card')).join('')+'</div>'+serviceGuides()+'</div>','Servicing & Repair');
 }
 function booking(){
  shell('<div class="wrap section">'+heading('SERVICE BOOKING','Book a Service')+form('booking',input('device','ডিভাইসের ধরন','text',true)+input('brand','Brand')+input('model','Model')+input('problem','সমস্যা বা সার্ভিস','text',true,params.get('service')||'')+input('date','পছন্দের তারিখ','date')+area('description','সমস্যার বিবরণ'),'Service Request','ডিভাইসের তথ্য দিন।')+'</div>','Book a Service');bindForms();
@@ -167,7 +181,7 @@ function custom(){
  shell('<div class="wrap section">'+heading('CUSTOM PC','Custom PC Build')+form('custom',input('budget','Budget (BDT)','number',true)+input('processor','Processor')+input('motherboard','Motherboard')+input('ram','RAM')+input('storage','SSD / HDD')+input('gpu','Graphics Card')+input('monitor','Monitor')+area('requirements','অন্যান্য প্রয়োজন'),'Build Request','বাজেট ও প্রয়োজন জানিয়ে কনফিগারেশন অনুরোধ করুন।')+'</div>','Custom PC Build');bindForms();
 }
 function contact(){
- shell('<div class="wrap section">'+'<div class="contact-heading">'+heading('GET IN TOUCH','Contact Us')+'</div>'+'<div class="contact-info"><strong>SEBA SALES & SERVICING CENTER</strong><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a> '+external(wa,'WhatsApp','btn outline')+'</div>'+form('contact',area('message','বার্তা',true),'Contact Form','আপনার বার্তা লিখুন।')+'</div>','Contact Us');bindForms();
+ shell('<div class="wrap section">'+'<div class="contact-heading">'+heading('GET IN TOUCH','Contact Us')+'</div>'+'<div class="contact-info"><strong>SEBA SALES & SERVICING CENTER</strong><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a> '+external(wa,'WhatsApp','btn outline')+' '+external('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh'),'Google Maps','btn outline')+'</div>'+form('contact',area('message','বার্তা',true),'Contact Form','আপনার বার্তা লিখুন।')+'</div>','Contact Us');bindForms();
 }
 function account(){
  shell('<div class="wrap section">'+heading('YOUR SPACE','Guest Account','এই ব্রাউজারে আপনার কার্ট ও পছন্দের পণ্য সংরক্ষিত থাকে।')+'<div class="card-actions">'+link('/wishlist','View Wishlist','btn primary')+link('/cart','View Cart','btn outline')+'</div><p>অনলাইন অ্যাকাউন্ট বা লগইন বর্তমানে উপলব্ধ নেই।</p></div>','Guest Account');
