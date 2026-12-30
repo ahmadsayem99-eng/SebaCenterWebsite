@@ -1,4 +1,4 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-4';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-5';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
 const path=pages?(params.get('page')||'/'):location.pathname.replace(/\/$/,'')||'/';
@@ -36,7 +36,7 @@ function shell(content,title='SEBA Sales & Servicing Center'){
  '<div class="header-actions">'+[['/account','user','Account'],['/wishlist','heart','Wishlist'],['/cart','cart','Cart']].map(([r,i,t])=>link(r,icon(i)+'<span>'+t+'</span>'+(i==='cart'?'<b class="count">'+cartCount()+'</b>':''),'action')).join('')+'</div>'+
  '<button class="menu-toggle" aria-label="Navigation menu" aria-expanded="false">'+icon('menu')+'</button></div>'+
  '<nav class="nav"><div class="wrap nav-inner">'+nav.map(([r,t])=>link(r,t,(r===path&&!r.includes('?')?'active':''))).join('')+'</div></nav></header>'+
- '<main id="main">'+content+'</main><footer><div class="wrap footer-grid"><div><h3>SEBA SALES & SERVICING CENTER</h3><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a></div><div><h3>Explore</h3>'+link('/catalog','All products')+link('/services','Service & Repair')+link('/custom-pc','Custom PC Build')+'</div><div><h3>Contact</h3>'+link('/contact','Contact details')+external(wa,'WhatsApp')+external('https://www.facebook.com/sayemmb/','Facebook')+'</div></div><div class="wrap copyright">© '+new Date().getFullYear()+' SEBA Sales & Servicing Center</div></footer><div id="notice" role="status" aria-live="polite"></div>';
+ '<main id="main" class="'+(['/services','/custom-pc','/contact','/about','/booking'].includes(path)?'page-watermark':'')+'">'+content+'</main><footer><div class="wrap footer-grid"><div><h3>SEBA SALES & SERVICING CENTER</h3><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a></div><div><h3>Explore</h3>'+link('/catalog','All products')+link('/services','Service & Repair')+link('/custom-pc','Custom PC Build')+'</div><div><h3>Contact</h3>'+link('/contact','Contact details')+external(wa,'WhatsApp')+external('https://www.facebook.com/sayemmb/','Facebook')+'</div></div><div class="wrap copyright">© '+new Date().getFullYear()+' SEBA Sales & Servicing Center</div></footer><div id="notice" role="status" aria-live="polite"></div>';
  if(pages&&path==='/'){const t=document.querySelector('#seo-directory');if(t)document.querySelector('main').append(t.content.cloneNode(true));}
  document.querySelectorAll('.action').forEach((a,i)=>a.setAttribute('aria-label',['Account','Wishlist','Cart'][i]));
  document.querySelector('#global-search').onsubmit=e=>{e.preventDefault();const q=new FormData(e.currentTarget).get('q').trim();location.href=href('/catalog'+(q?'?q='+encodeURIComponent(q):''))};
@@ -69,7 +69,7 @@ function home(){
  const accessories=catalog.filter(p=>!['desktop','laptop'].includes(categoryOf(p)));
  const shelf=(tag,title,list)=>'<section class="wrap section">'+sectionHead(tag,title,'',link('/catalog','View catalog →','text-link'))+listing(list.slice(0,4))+'</section>';
  shell('<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="hero-label">SEBA COMPUTER STORE</span><h1>কম্পিউটার পণ্য ও সার্ভিসিংয়ের বিশ্বস্ত ঠিকানা</h1><p>ল্যাপটপ, ডেস্কটপ, হার্ডওয়্যার ও মাদারবোর্ড রিপেয়ার। আপনার প্রয়োজন অনুযায়ী সমাধান খুঁজে নিন।</p><div class="hero-actions">'+link('/catalog','Shop Products','btn orange')+link('/services','Explore Services','btn light')+'</div></div><div class="hero-art"><img src="'+asset('hero.svg')+'" alt="ল্যাপটপ ও কম্পিউটার হার্ডওয়্যার ইলাস্ট্রেশন"></div></div></section>'+
- '<section class="wrap section">'+sectionHead('EXPLORE SEBA','Shop by Category','আপনার প্রয়োজনীয় ক্যাটাগরি বেছে নিন।')+categoryGrid()+'</section>'+
+ '<section class="wrap section home-watermark">'+sectionHead('EXPLORE SEBA','Shop by Category','আপনার প্রয়োজনীয় ক্যাটাগরি বেছে নিন।')+categoryGrid()+'</section>'+
  shelf('CURATED FOR YOU','Featured Products',featured)+(!catalog.length?emptyShelves():'')+
  (deals.length?shelf('SPECIAL PRICES','Best Deals',deals):'')+
  (latest.length?shelf('JUST ADDED','New Arrivals',latest):'')+
