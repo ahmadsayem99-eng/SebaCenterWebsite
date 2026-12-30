@@ -1,11 +1,18 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-1';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-2';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
 const path=pages?(params.get('page')||'/'):location.pathname.replace(/\/$/,'')||'/';
+if(pages && path!=='/'){
+ const robots=document.createElement('meta');robots.name='robots';robots.content='noindex,follow';document.head.append(robots);
+ document.querySelector('link[rel="canonical"]')?.remove();
+ document.querySelectorAll('script[type="application/ld+json"],meta[property^="og:"],meta[name^="twitter:"]').forEach(el=>el.remove());
+}
 const app=document.querySelector('#app'), wa='https://wa.me/8801734206585';
 const asset=name=>(pages?'./':'/')+name;
 function href(route){
  const u=new URL(route,'https://local.invalid'); if(!pages)return u.pathname+u.search+u.hash;
+ if(/^\/categories\/[a-z-]+\/$/.test(u.pathname))return '.'+u.pathname;
+ if(u.pathname==='/product'&&u.searchParams.get('id'))return './products/'+encodeURIComponent(u.searchParams.get('id'))+'/';
  const dest=new URL('./',location.href);dest.search=u.search;
  if(u.pathname!=='/')dest.searchParams.set('page',u.pathname);
  return dest.pathname+dest.search+u.hash;
@@ -22,7 +29,7 @@ let catalog=[];
 async function load(){if(pages){catalog=runtime.catalog||[];return}const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()}
 const nav=[['/','Home'],['/catalog','All Products'],[catRoute('laptop'),'Laptops'],[catRoute('desktop'),'Desktops'],[catRoute('accessories'),'Accessories'],['/services','Service & Repair'],['/custom-pc','Custom PC'],['/contact','Contact']];
 function shell(content,title='SEBA Sales & Servicing Center'){
- document.title=title==='SEBA Sales & Servicing Center'?title:title+' | SEBA';
+ if(!pages||path!=='/')document.title=title==='SEBA Sales & Servicing Center'?title:title+' | SEBA';
  app.innerHTML='<a class="skip" href="#main">মূল কনটেন্টে যান</a><div class="utility"><div class="wrap"><span>Chawkbazar, Dhaka · Computer Sales & Service</span><a href="tel:+8801734206585">Call: 01734206585</a></div></div>'+
  '<header class="site-header"><div class="wrap header-row">'+link('/','<span class="brand-mark">S</span><span class="brand-text"><b>SEBA</b><small>SALES & SERVICING CENTER</small></span>','brand')+
  '<form class="search" id="global-search">'+icon('search')+'<input name="q" aria-label="পণ্য খুঁজুন" placeholder="Search products, brands, components…" value="'+esc(path==='/catalog'?(params.get('q')||''):'')+'"><button>Search</button></form>'+
@@ -30,6 +37,7 @@ function shell(content,title='SEBA Sales & Servicing Center'){
  '<button class="menu-toggle" aria-label="Navigation menu" aria-expanded="false">'+icon('menu')+'</button></div>'+
  '<nav class="nav"><div class="wrap nav-inner">'+nav.map(([r,t])=>link(r,t,(r===path&&!r.includes('?')?'active':''))).join('')+'</div></nav></header>'+
  '<main id="main">'+content+'</main><footer><div class="wrap footer-grid"><div><h3>SEBA SALES & SERVICING CENTER</h3><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a></div><div><h3>Explore</h3>'+link('/catalog','All products')+link('/services','Service & Repair')+link('/custom-pc','Custom PC Build')+'</div><div><h3>Contact</h3>'+link('/contact','Contact details')+external(wa,'WhatsApp')+external('https://www.facebook.com/sayemmb/','Facebook')+'</div></div><div class="wrap copyright">© '+new Date().getFullYear()+' SEBA Sales & Servicing Center</div></footer><div id="notice" role="status" aria-live="polite"></div>';
+ if(pages&&path==='/'){const t=document.querySelector('#seo-directory');if(t)document.querySelector('main').append(t.content.cloneNode(true));}
  document.querySelectorAll('.action').forEach((a,i)=>a.setAttribute('aria-label',['Account','Wishlist','Cart'][i]));
  document.querySelector('#global-search').onsubmit=e=>{e.preventDefault();const q=new FormData(e.currentTarget).get('q').trim();location.href=href('/catalog'+(q?'?q='+encodeURIComponent(q):''))};
  document.querySelector('.menu-toggle').onclick=e=>{const open=document.querySelector('.nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))};
@@ -37,7 +45,7 @@ function shell(content,title='SEBA Sales & Servicing Center'){
 function notify(s){const n=document.querySelector('#notice');n.textContent=s;n.classList.add('visible');clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.classList.remove('visible'),2800)}
 const sectionHead=(tag,title,sub='',action='')=>'<div class="section-head"><div><span class="eyebrow">'+tag+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+action+'</div>';
 const heading=(tag,title,sub='')=>'<div class="page-heading"><span class="eyebrow">'+tag+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
-function categoryGrid(){return '<div class="category-grid">'+categories.map(([id,name,bn])=>link(catRoute(id),'<span class="category-art">'+icon(id)+'</span><strong>'+esc(name)+'</strong><small>'+esc(bn)+'</small>','category')).join('')+'</div>'}
+function categoryGrid(){return '<div class="category-grid">'+categories.map(([id,name,bn])=>link(pages?'/categories/'+id+'/':catRoute(id),'<span class="category-art">'+icon(id)+'</span><strong>'+esc(name)+'</strong><small>'+esc(bn)+'</small>','category')).join('')+'</div>'}
 function image(p){const src=String(p.image||'');return /^https?:\/\//i.test(src)?'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.name)+'">':icon(categoryOf(p))}
 function card(p){
  const saved=wishes().includes(p.id), available=Number(p.stock)>0, prev=Number(p.previousPrice||p.oldPrice||0);
@@ -69,7 +77,7 @@ function home(){
  (accessories.length?shelf('EVERYDAY ESSENTIALS','Computer Accessories',accessories):'')+
  '<section class="band"><div class="wrap section">'+sectionHead('SERVICE DESK','Repair & Servicing','ডিভাইসের সমস্যা অনুযায়ী সার্ভিস বেছে নিন।',link('/services','All services →','text-link'))+
  '<div class="service-grid">'+serviceNames.slice(0,4).map(s=>link('/booking?service='+encodeURIComponent(s),icon('tool')+'<strong>'+s+'</strong><span>Request service →</span>','service-card')).join('')+'</div></div></section>'+
- '<section class="wrap section banner-section"><img src="'+asset('seba-service-banner.png')+'" alt="SEBA Sales and Servicing Center service banner" loading="lazy"><div>'+sectionHead('SEBA SERVICE CENTER','Why Choose SEBA','কম্পিউটার বিক্রয়, কাস্টম পিসি এবং হার্ডওয়্যার সার্ভিস একই ঠিকানায়।')+link('/contact','Contact Us','btn primary')+'</div></section>');
+ '<section class="wrap section banner-section"><img src="'+asset('seba-service-banner.jpg')+'" alt="SEBA Sales and Servicing Center service banner" loading="lazy"><div>'+sectionHead('SEBA SERVICE CENTER','Why Choose SEBA','কম্পিউটার বিক্রয়, কাস্টম পিসি এবং হার্ডওয়্যার সার্ভিস একই ঠিকানায়।')+link('/contact','Contact Us','btn primary')+'</div></section>');
 }
 function catalogPage(){
  const legacy={'/laptop':'laptop','/desktop':'desktop','/accessories':'accessories'};
