@@ -7,3 +7,20 @@
 @media(max-width:380px){.category-grid,.service-grid,.products{grid-template-columns:1fr}.top-inner span{display:none}.top-inner{justify-content:flex-end}}
 
 .hero-art img{border-radius:16px;object-fit:contain}
+
+/* Keep grid children within narrow screens and show the entire artwork. */
+.wrap,.hero-grid>*,.hero-art,.hero-copy,.service-banner{min-width:0}
+.hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.hero-art img,.service-banner img{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
+.hero-search{width:100%;min-width:0}
+.hero-search input{width:0;min-width:0}
+.hero-search button{flex:none}
+.service-banner img{max-width:1000px;margin:auto;border-radius:14px}
+@media(max-width:760px){
+ .hero-grid{grid-template-columns:minmax(0,1fr)}
+ .hero-art{width:100%;max-width:420px}
+ .service-banner img{border-radius:10px}
+ .category-grid,.service-grid,.products,.form-grid,.detail{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid,.detail{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){.category-grid,.service-grid,.products{grid-template-columns:minmax(0,1fr)}}
