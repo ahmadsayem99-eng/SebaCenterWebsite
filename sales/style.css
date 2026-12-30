@@ -39,3 +39,17 @@ header{background:linear-gradient(180deg,#fff 0%,#f5f9ff 100%)}
 .section-head .eyebrow::before{content:"";display:inline-block;width:20px;height:3px;margin-right:8px;vertical-align:middle;border-radius:3px;background:linear-gradient(90deg,#0026e6,#0095ff)}
 .service-banner img{box-shadow:0 10px 30px rgba(25,65,135,.14)}
 .empty{background:rgba(255,255,255,.78)}
+
+/* Gentle motion for category cards */
+.category{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.category .icon-box,.category .arrow{transition:transform .22s ease}
+@media(hover:hover) and (pointer:fine){
+ .category:hover{transform:translateY(-5px);border-color:#93b5ff;box-shadow:0 12px 24px rgba(0,38,230,.13)}
+ .category:hover .icon-box{transform:translateY(-2px) rotate(-5deg)}
+ .category:hover .arrow{transform:translate(2px,-2px)}
+}
+.category:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .category,.category .icon-box,.category .arrow{transition:none}
+ .category:hover,.category:hover .icon-box,.category:hover .arrow{transform:none}
+}
