@@ -129,3 +129,14 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
  const f=e.target;if(f.matches('form.hero-search')){e.preventDefault();const q=new URLSearchParams(new FormData(f));routeTo('/catalog?'+q);}
 });
+
+function normalizePageLinks() {
+ document.querySelectorAll('a[href^="/"]').forEach(a=>{
+  const raw=a.getAttribute('href'); if(raw.startsWith('//'))return;
+  const source=new URL(raw,location.origin), destination=new URL('./index.html',location.href);
+  destination.search=source.search;destination.searchParams.set('page',source.pathname);
+  a.href=destination.href;
+ });
+}
+normalizePageLinks();
+new MutationObserver(normalizePageLinks).observe(document.querySelector('#app'),{childList:true,subtree:true});
