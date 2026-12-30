@@ -24,3 +24,18 @@
  .form-grid,.detail{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:380px){.category-grid,.service-grid,.products{grid-template-columns:minmax(0,1fr)}}
+
+/* Soft page surfaces */
+body{background:#f3f7ff}
+main{background:
+ radial-gradient(ellipse at 95% 10%,rgba(0,149,255,.09),transparent 35%),
+ radial-gradient(ellipse at 5% 65%,rgba(0,38,230,.055),transparent 32%),
+ linear-gradient(180deg,#f2f7ff 0%,#f9fbff 48%,#f0f6ff 100%)}
+header{background:linear-gradient(180deg,#fff 0%,#f5f9ff 100%)}
+.tinted{background:linear-gradient(120deg,#e5efff 0%,#f3f8ff 55%,#eaf3ff 100%);border-block:1px solid #dce8fb}
+.category,.service-card,.product,.form-panel,.contact-info{background:linear-gradient(155deg,#fff 55%,#f3f7ff 100%);border-color:#d9e5f6;box-shadow:0 4px 14px rgba(25,65,135,.055)}
+.category:hover,.service-card:hover{box-shadow:0 9px 24px rgba(25,65,135,.12)}
+.icon-box{background:linear-gradient(140deg,#e1ecff,#f1f7ff)}
+.section-head .eyebrow::before{content:"";display:inline-block;width:20px;height:3px;margin-right:8px;vertical-align:middle;border-radius:3px;background:linear-gradient(90deg,#0026e6,#0095ff)}
+.service-banner img{box-shadow:0 10px 30px rgba(25,65,135,.14)}
+.empty{background:rgba(255,255,255,.78)}
