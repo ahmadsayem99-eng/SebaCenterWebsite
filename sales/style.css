@@ -34,7 +34,20 @@
 .home-watermark::before,.page-watermark::before{content:"";position:absolute;top:0;right:0;width:100%;height:min(100%,300px);background:url("./seba-service-banner.jpg") no-repeat right center / min(58vw,680px) auto;opacity:.09;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 0%,#000 40%,#000 85%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
 @media(max-width:650px){.home-watermark::before,.page-watermark::before{height:min(100%,200px);background-size:min(76vw,360px) auto;opacity:.065}}
 
-.contact-heading{position:relative;isolation:isolate;overflow:hidden;min-height:160px;display:flex;align-items:center;border:1px solid #d5e4f5;border-radius:16px;background:#eaf3ff;padding:20px 24px;margin-bottom:20px}
-.contact-heading::before{content:"";position:absolute;inset:0;background:url("./seba-service-banner.jpg") no-repeat right center / auto 100%;opacity:.22;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 18%,#000 65%)}
-.contact-heading .page-heading{margin:0}
-@media(max-width:650px){.contact-heading{min-height:132px;padding:14px}.contact-heading::before{background-size:auto 100%;opacity:.24;mask-image:linear-gradient(to right,transparent 8%,#000 75%)}}
+
+.page-heading,.contact-heading{position:relative;isolation:isolate;overflow:hidden;border:1px solid #c7dcf5;border-left:5px solid #ff9900;border-radius:16px;background:linear-gradient(115deg,#e0edff 0%,#f4f8ff 64%,#e2efff 100%);box-shadow:0 4px 14px #174e9c12;padding:18px 22px;min-height:126px}
+.page-heading::before,.contact-heading::before{content:"";position:absolute;inset:0;background:url("./seba-service-banner.jpg") no-repeat right center / auto 100%;opacity:.19;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 22%,#000 70%)}
+.page-heading .eyebrow{color:#0026e6;font-weight:800}
+.page-heading h1{color:#122d70}
+.contact-heading{display:flex;align-items:center;min-height:160px;margin-bottom:20px}
+.contact-heading::before{opacity:.26}
+.contact-heading .page-heading{margin:0;min-height:0;padding:0;border:0;box-shadow:none;background:none;overflow:visible}
+.contact-heading .page-heading::before{content:none}
+.section-head .eyebrow{color:#0026e6;font-weight:800}
+.section-head h2{border-left:4px solid #ff9900;padding-left:10px;color:#122d70}
+@media(max-width:650px){
+ .page-heading,.contact-heading{padding:14px;min-height:110px;border-radius:12px}
+ .page-heading::before,.contact-heading::before{opacity:.16;mask-image:linear-gradient(to right,transparent 8%,#000 80%)}
+ .contact-heading{min-height:132px}
+ .contact-heading::before{opacity:.23}
+}
