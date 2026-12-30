@@ -51,3 +51,9 @@
  .contact-heading{min-height:132px}
  .contact-heading::before{opacity:.23}
 }
+/* Soft blue backgrounds across the store. */
+body{min-height:100vh;background-color:#eaf2ff;background-image:radial-gradient(ellipse at 12% 10%,#f5f9ff 0%,transparent 48%),radial-gradient(ellipse at 92% 72%,#d5e5ff 0%,transparent 50%),linear-gradient(145deg,#edf5ff 0%,#e3edff 48%,#d8e7ff 100%);background-attachment:fixed}
+.band{background:linear-gradient(110deg,#e1ecff 0%,#d4e5ff 100%);border-color:#c8d9f2}
+body:has(.contact-heading){background-image:radial-gradient(ellipse at 85% 18%,#cddfff 0%,transparent 44%),linear-gradient(145deg,#f1f7ff,#dce9ff)}
+body:has(.catalog-watermark){background-image:radial-gradient(ellipse at 90% 20%,#d4e5ff 0%,transparent 45%),linear-gradient(155deg,#f2f7ff,#dceaff)}
+@media(max-width:650px){body{background-attachment:scroll}}

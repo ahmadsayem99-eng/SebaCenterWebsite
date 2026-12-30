@@ -12,3 +12,5 @@ body{margin:0;font-family:"Hind Siliguri","Segoe UI",Arial,sans-serif;background
 .seo-main h1::before{content:"";position:absolute;inset:0;background:url("./seba-service-banner.jpg") no-repeat right center / auto 100%;opacity:.19;z-index:-1;pointer-events:none;mask-image:linear-gradient(to right,transparent 30%,#000 80%)}
 .seo-main h2{border-left:4px solid #ff9900;padding-left:10px;color:#122d70}
 @media(max-width:700px){.seo-main h1{padding:14px 24% 14px 14px;min-height:90px;border-radius:12px}.seo-main h1::before{opacity:.14}}
+body{min-height:100vh;background-color:#eaf2ff;background-image:radial-gradient(ellipse at 12% 10%,#f5f9ff 0%,transparent 48%),radial-gradient(ellipse at 92% 72%,#d5e5ff 0%,transparent 50%),linear-gradient(145deg,#edf5ff 0%,#e3edff 48%,#d8e7ff 100%);background-attachment:fixed}
+@media(max-width:700px){body{background-attachment:scroll}}
