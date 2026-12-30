@@ -1,0 +1,40 @@
+/* Motion is optional and respects the system preference. */
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: seba-enter 320ms cubic-bezier(.2,.7,.2,1) backwards; }
+  @keyframes seba-enter {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  body.seba-leaving main { animation: seba-leave 160ms ease-in both; }
+  @keyframes seba-leave {
+    to { opacity: .45; transform: translateY(-5px); }
+  }
+  body.seba-leaving::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg,#0026e6,#0095ff,#ff9900);
+    transform-origin: left;
+    animation: seba-progress 160ms ease-out both;
+    z-index: 10000;
+    pointer-events: none;
+  }
+  @keyframes seba-progress { from { transform: scaleX(.12); } to { transform: scaleX(1); } }
+  .category,.service-card,.product-card,.seo-grid article {
+    transition: translate 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .category:hover,.service-card:hover,.product-card:hover,.seo-grid article:hover {
+      translate: 0 -3px;
+      box-shadow: 0 8px 20px #174e9c24;
+      border-color: #83b6f1;
+    }
+  }
+  .btn,.seo-actions a { transition: scale 160ms ease; }
+  .btn:active,.seo-actions a:active { scale: .97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
