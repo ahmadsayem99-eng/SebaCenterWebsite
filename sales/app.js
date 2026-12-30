@@ -1,4 +1,4 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-3';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-4';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
 const path=pages?(params.get('page')||'/'):location.pathname.replace(/\/$/,'')||'/';
@@ -84,7 +84,7 @@ function catalogPage(){
  const selected=params.get('category')||legacy[path]||'',brand=params.get('brand')||'',q=params.get('q')||'';
  const brands=[...new Set(catalog.map(p=>p.brand).filter(Boolean))].sort();
  const options=(rows,current)=>rows.map(([v,t])=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(t)+'</option>').join('');
- shell('<div class="wrap section">'+heading('PRODUCT CATALOG','Shop Products','ক্যাটাগরি, ব্র্যান্ড ও দাম অনুযায়ী পণ্য খুঁজুন।')+
+ shell('<div class="wrap section catalog-watermark">'+heading('PRODUCT CATALOG','Shop Products','ক্যাটাগরি, ব্র্যান্ড ও দাম অনুযায়ী পণ্য খুঁজুন।')+
  '<form class="filters" id="filters"><label>Search<input name="q" value="'+esc(q)+'" placeholder="Product name"></label><label>Category<select name="category">'+options([['','All categories'],...categories.map(c=>[c[0],c[1]])],selected)+'</select></label>'+
  '<label>Brand<select name="brand">'+options([['','All brands'],...brands.map(b=>[b,b])],brand)+'</select></label>'+
  '<label>Min ৳<input name="min" type="number" min="0" value="'+esc(params.get('min')||'')+'"></label><label>Max ৳<input name="max" type="number" min="0" value="'+esc(params.get('max')||'')+'"></label>'+
