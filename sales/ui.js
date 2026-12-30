@@ -45,5 +45,5 @@ export function categoryOf(p){
  return 'accessories';
 }
 export const escapeHtml = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const money = n=>'৳'+Number(n||0).toLocaleString('en-BD');
+export const money = n=>'TK '+Number(n||0).toLocaleString('en-BD');
 export const categoryName = id=>categories.find(c=>c[0]===id)?.[1]||'Computer Accessories';
