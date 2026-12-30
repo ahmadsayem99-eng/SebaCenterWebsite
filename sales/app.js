@@ -1,4 +1,4 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-11';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-12';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
 const path=pages?(params.get('page')||'/'):location.pathname.replace(/\/$/,'')||'/';
@@ -68,7 +68,12 @@ function home(){
  const brands=[...new Set(catalog.map(p=>p.brand).filter(Boolean))].sort();
  const accessories=catalog.filter(p=>!['desktop','laptop'].includes(categoryOf(p)));
  const shelf=(tag,title,list)=>'<section class="wrap section">'+sectionHead(tag,title,'',link('/catalog','View catalog →','text-link'))+listing(list.slice(0,4))+'</section>';
- shell('<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="hero-label">SEBA COMPUTER STORE</span><h1>কম্পিউটার পণ্য ও সার্ভিসিংয়ের বিশ্বস্ত ঠিকানা</h1><p>ল্যাপটপ, ডেস্কটপ, হার্ডওয়্যার ও মাদারবোর্ড রিপেয়ার। আপনার প্রয়োজন অনুযায়ী সমাধান খুঁজে নিন।</p><div class="hero-actions">'+link('/catalog','Shop Products','btn orange')+link('/services','Explore Services','btn light')+'</div></div><div class="hero-art"><img src="'+asset('hero.svg')+'" alt="ল্যাপটপ ও কম্পিউটার হার্ডওয়্যার ইলাস্ট্রেশন"></div></div></section>'+
+ shell('<section class="hero hero-carousel" aria-label="SEBA highlights" aria-roledescription="carousel">'+
+ '<div class="hero-slides">'+
+ '<div class="wrap hero-grid hero-slide"><div class="hero-copy"><span class="hero-label">SEBA COMPUTER STORE</span><h1>কম্পিউটার পণ্য ও সার্ভিসিংয়ের বিশ্বস্ত ঠিকানা</h1><p>ল্যাপটপ, ডেস্কটপ, হার্ডওয়্যার ও মাদারবোর্ড রিপেয়ার। আপনার প্রয়োজন অনুযায়ী সমাধান খুঁজে নিন।</p><div class="hero-actions">'+link('/catalog','Shop Products','btn orange')+link('/services','Explore Services','btn light')+'</div></div><div class="hero-art"><img src="'+asset('hero.svg')+'" alt="ল্যাপটপ ও কম্পিউটার হার্ডওয়্যার ইলাস্ট্রেশন"></div></div>'+
+ '<div class="wrap hero-grid hero-slide" hidden><div class="hero-copy"><span class="hero-label">SEBA SERVICE DESK</span><h2>কম্পিউটার সার্ভিসিং ও রিপেয়ার</h2><p>ল্যাপটপ, ডেস্কটপ ও মাদারবোর্ডের সেবা সম্পর্কে জানুন।</p><div class="hero-actions">'+link('/services','Service & Repair','btn orange')+link('/booking','Request Service','btn light')+'</div></div><div class="hero-art"><img src="'+asset('seba-service-banner.jpg')+'" alt="SEBA সার্ভিসিং সেন্টারের ব্যানার"></div></div>'+
+ '<div class="wrap hero-grid hero-slide" hidden><div class="hero-copy"><span class="hero-label">CUSTOM PC</span><h2>আপনার প্রয়োজনের কাস্টম পিসি</h2><p>বাজেট ও প্রয়োজন জানিয়ে কাস্টম পিসি তৈরির অনুরোধ করুন।</p><div class="hero-actions">'+link('/custom-pc','Custom PC Build','btn orange')+link('/contact','Contact Us','btn light')+'</div></div><div class="hero-art"><img src="'+asset('hero.svg')+'" alt="কম্পিউটার হার্ডওয়্যার ইলাস্ট্রেশন"></div></div>'+
+ '</div><div class="wrap hero-controls" hidden><div class="hero-dots"></div><div class="hero-buttons"><button type="button" data-slide-prev aria-label="আগের স্লাইড">‹</button><button type="button" data-slide-next aria-label="পরের স্লাইড">›</button><button type="button" data-slide-pause>বিরতি</button></div><span class="sr-only hero-status" aria-live="polite"></span></div></section>'+
  '<section class="wrap section home-watermark">'+sectionHead('EXPLORE SEBA','Shop by Category','আপনার প্রয়োজনীয় ক্যাটাগরি বেছে নিন।')+categoryGrid()+'</section>'+
  shelf('CURATED FOR YOU','Featured Products',featured)+(!catalog.length?emptyShelves():'')+
  (deals.length?shelf('SPECIAL PRICES','Best Deals',deals):'')+

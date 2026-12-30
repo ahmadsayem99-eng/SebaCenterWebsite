@@ -38,3 +38,51 @@
   html { scroll-behavior: auto !important; }
   *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-carousel {
+    background: linear-gradient(115deg,#092479,#0037bc 45%,#007cdd 75%,#1648b4);
+    background-size: 180% 180%;
+    animation: seba-hero-color 18s ease-in-out infinite alternate;
+  }
+  @keyframes seba-hero-color {
+    from { background-position: 0% 45%; }
+    to { background-position: 100% 55%; }
+  }
+  .hero-slide.is-current .hero-copy { animation: seba-slide-copy 420ms ease-out backwards; }
+  .hero-slide.is-current .hero-art { animation: seba-slide-art 480ms ease-out backwards; }
+  @keyframes seba-slide-copy {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes seba-slide-art {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .seba-reveal-pending { opacity: 0; }
+  .seba-revealed { animation: seba-reveal 420ms ease-out backwards; animation-delay: var(--reveal-delay,0ms); }
+  @keyframes seba-reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .category-art,.service-card .icon { transition: transform 200ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .category:hover .category-art,.service-card:hover .icon { transform: scale(1.1) rotate(-5deg); }
+  }
+}
+.hero-slide[hidden],.hero-controls[hidden] { display: none !important; }
+.hero-carousel .hero-slide h2 { font-size: clamp(30px,4.2vw,58px); line-height: 1.18; color: white; margin: 14px 0 8px; }
+.hero-carousel .hero-art img { border-radius: 14px; }
+.hero-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; }
+.hero-dots,.hero-buttons { display: flex; align-items: center; gap: 8px; }
+.hero-controls button { color: white; background: #ffffff20; border: 1px solid #ffffff65; border-radius: 20px; min-height: 34px; min-width: 34px; cursor: pointer; }
+.hero-controls button:hover,.hero-controls button:focus-visible { background: #ffffff38; }
+.hero-dots button { min-width: 12px; width: 12px; min-height: 12px; height: 12px; padding: 0; background: #ffffff55; }
+.hero-dots button[aria-current="true"] { background: #ffb23f; border-color: #ffb23f; width: 24px; }
+.hero-buttons button:last-child { padding: 4px 12px; font-size: 13px; }
+@media(max-width:650px) {
+  .hero-carousel .hero-slide h2 { font-size: clamp(28px,8vw,38px); margin: 9px 0 4px; }
+  .hero-controls { padding-bottom: 10px; }
+}
+
+.seba-reveal-pending:focus-within { opacity: 1; }
