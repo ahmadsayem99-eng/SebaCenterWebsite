@@ -60,6 +60,8 @@
 :root[data-theme="dark"] .seo-directory p { color: #b7c4d8; }
 :root[data-theme="dark"] .seo-footer,
 :root[data-theme="dark"] footer { background: #080f1a; }
+:root[data-theme="dark"] .whatsapp-link { color: #fff; background: #087b63; border-color: #159579; }
+:root[data-theme="dark"] .maps-link { color: #e7efff; background: #26364d; border-color: #526984; }
 
 .seba-theme-toggle {
   position: fixed;
