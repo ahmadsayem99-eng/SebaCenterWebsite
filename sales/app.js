@@ -1,4 +1,4 @@
-import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js?v=20261230-14';
+import {categories,icon,categoryOf,escapeHtml as esc,money,categoryName} from './ui.js';
 const runtime=globalThis.SEBA_RUNTIME||{mode:'local'}, pages=runtime.mode==='pages';
 const params=new URLSearchParams(location.search);
 const path=pages?(params.get('page')||document.documentElement.dataset.route||'/'):location.pathname.replace(/\/$/,'')||'/';
@@ -20,7 +20,7 @@ function href(route){
  return dest.pathname+dest.search+u.hash;
 }
 const link=(route,label,cls='')=>'<a class="'+cls+'" href="'+esc(href(route))+'">'+label+'</a>';
-const external=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noreferrer">'+label+'</a>';
+const external=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
 const catRoute=id=>'/catalog?category='+encodeURIComponent(id);
 const whatsapp=s=>wa+'?text='+encodeURIComponent(s);
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
@@ -144,18 +144,22 @@ function form(kind,extra,title,sub){
 }
 function bindForms(){
  document.querySelectorAll('.data-form').forEach(f=>{
- const phone=f.elements.phone; if(phone){phone.setAttribute('inputmode','tel');phone.setAttribute('autocomplete','tel');phone.placeholder='01XXXXXXXXX';const check=()=>{const v=phone.value.replace(/\s/g,'');phone.setCustomValidity(v && !/^(?:\+?88)?01[3-9]\d{8}$/.test(v)?'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।':'')};phone.addEventListener('input',check);check()}
+ const phone=f.elements.phone; if(phone){phone.setAttribute('inputmode','tel');phone.setAttribute('autocomplete','tel');phone.setAttribute('maxlength','20');phone.placeholder='01XXXXXXXXX';const check=()=>{const v=phone.value.replace(/\s/g,'');phone.setCustomValidity(v && !/^(?:\+?88)?01[3-9]\d{8}$/.test(v)?'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।':'')};phone.addEventListener('input',check);check()}
+ f.querySelectorAll('[required]').forEach(el=>{if(el.name==='name')el.maxLength=100;if(el.name==='message')el.maxLength=2000;if(el.name==='address')el.maxLength=500});
  f.onsubmit=async e=>{
-  e.preventDefault();const data=Object.fromEntries(new FormData(f)),kind=f.dataset.kind,result=f.querySelector('.result');
+  e.preventDefault();f.querySelectorAll('[required]').forEach(el=>el.value=el.value.trim());if(!f.reportValidity())return;
+  const data=Object.fromEntries(new FormData(f)),kind=f.dataset.kind,result=f.querySelector('.result'),button=f.querySelector('button[type="submit"],button:not([type])');
   if(kind==='order')data.items=cart();
+  button.disabled=true;
   if(pages){
    let lines=['SEBA '+kind+' request',...Object.entries(data).filter(([k])=>k!=='items').map(([k,v])=>k+': '+v)];
    if(kind==='order'){let total=0;for(const row of cart()){const p=catalog.find(x=>x.id===row.id);if(p){total+=p.price*row.quantity;lines.push(p.name+' × '+row.quantity+' — '+money(p.price*row.quantity))}}lines.push('পণ্যের মোট মূল্য: '+money(total),'ডেলিভারি খরচ: নিশ্চিত করা হবে')}
-   result.innerHTML='WhatsApp খুলে বার্তাটি পাঠান। '+external(whatsapp(lines.join('\n')),'Open WhatsApp →','text-link');return;
+    const open=document.createElement('a');open.href=whatsapp(lines.join('\n'));open.target='_blank';open.rel='noopener noreferrer';open.className='text-link';open.textContent='WhatsApp খুলুন →';
+    result.replaceChildren(document.createTextNode('বার্তাটি WhatsApp-এ প্রস্তুত। পাঠাতে '),open,document.createTextNode(' চাপুন।'));button.disabled=false;return;
   }
-  const b=f.querySelector('button');b.disabled=true;
+  const oldLabel=button.textContent;button.textContent='জমা হচ্ছে…';
   try{const r=await fetch('/api/requests/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const body=await r.json();if(!r.ok)throw Error(body.error);result.textContent='অনুরোধ জমা হয়েছে। Reference #'+body.id;if(kind==='order'){save('seba-cart',[]);document.querySelector('.count').textContent='0'}f.reset()}
-  catch(err){result.textContent='অনুরোধ জমা দেওয়া যায়নি: '+err.message}finally{b.disabled=false}
+  catch(err){result.textContent='অনুরোধ জমা দেওয়া যায়নি: '+err.message}finally{button.disabled=false;button.textContent=oldLabel}
  };});
 }
 function cartPage(){
@@ -181,7 +185,16 @@ function custom(){
  shell('<div class="wrap section">'+heading('CUSTOM PC','Custom PC Build')+form('custom',input('budget','Budget (BDT)','number',true)+input('processor','Processor')+input('motherboard','Motherboard')+input('ram','RAM')+input('storage','SSD / HDD')+input('gpu','Graphics Card')+input('monitor','Monitor')+area('requirements','অন্যান্য প্রয়োজন'),'Build Request','বাজেট ও প্রয়োজন জানিয়ে কনফিগারেশন অনুরোধ করুন।')+'</div>','Custom PC Build');bindForms();
 }
 function contact(){
- shell('<div class="wrap section">'+'<div class="contact-heading">'+heading('GET IN TOUCH','Contact Us')+'</div>'+'<div class="contact-info"><strong>SEBA SALES & SERVICING CENTER</strong><p>53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.</p><a href="tel:+8801734206585">01734206585</a> '+external(wa,'WhatsApp','btn outline')+' '+external('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh'),'Google Maps','btn outline')+'</div>'+form('contact',area('message','বার্তা',true),'Contact Form','আপনার বার্তা লিখুন।')+'</div>','Contact Us');bindForms();
+ const address='53/3, Purba Islambag, Chawkbazar, Dhaka-1211, Bangladesh.';
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address);
+ const prefill='আসসালামু আলাইকুম, SEBA SALES & SERVICING CENTER। আমি যোগাযোগ করতে চাই।';
+ const phoneIcon='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h3l2 5-2 1.5a15 15 0 0 0 5.5 5.5L17 17l2-2 2 1v3a2 2 0 0 1-2.2 2A17.8 17.8 0 0 1 3 6.2 2 2 0 0 1 5 4Z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const pinIcon='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+ const waIcon='<svg class="icon brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4l-4.4 1.2 1.2-4.3a8.4 8.4 0 1 1 15.6-4.3Z"/><path fill="#fff" d="M9.1 7.9c-.3-.7-.7-.7-1-.7h-.7c-.3 0-.7.2-.9.6-.3.4-1 1-1 2.3s1 2.6 1.2 2.8c.2.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.1.1-1.3-.1-.2-.3-.2-.7-.4l-1.7-.8c-.4-.1-.6-.2-.8.2-.2.3-.7.8-.8 1-.2.2-.4.2-.7.1-.4-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.7-1.7-2-.2-.4 0-.5.2-.7.2-.2.4-.4.5-.6.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>';
+ const mapIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M12 22s8-7.3 8-13A8 8 0 0 0 4 9c0 5.7 8 13 8 13Z"/><path fill="#4285f4" d="M4.4 11.5A8 8 0 0 1 17 3.2l-5 7.1-3.5 5.1c-2.1-1.5-3.7-2.8-4.1-3.9Z"/><path fill="#ea4335" d="M12 1a8 8 0 0 1 5 1.8l-5 7.5-4.3-2.9A8 8 0 0 1 12 1Z"/><path fill="#fbbc04" d="m7.7 7.4 4.3 2.9-3.5 5.1c-1.4-1.1-3.1-2.4-4.1-3.9Z"/><circle cx="12" cy="9" r="2.4" fill="#fff"/></svg>';
+ const details='<section class="contact-info contact-card" aria-labelledby="contact-details-title"><h2 id="contact-details-title">যোগাযোগের তথ্য</h2><p class="contact-tagline">Chawkbazar, Dhaka · Computer Sales &amp; Service</p><div class="contact-detail">'+pinIcon+'<p>'+address+'</p></div><div class="contact-detail">'+phoneIcon+'<a href="tel:+8801734206585">01734206585</a></div><div class="contact-actions"><a class="contact-link whatsapp-link" href="'+esc(whatsapp(prefill))+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ SEBA-র সঙ্গে যোগাযোগ করুন">'+waIcon+'<span>WhatsApp</span></a><a class="contact-link maps-link" href="'+esc(maps)+'" target="_blank" rel="noopener noreferrer" aria-label="Google Maps-এ দোকানের ঠিকানা দেখুন">'+mapIcon+'<span>Google Maps</span></a></div></section>';
+ const inquiry=form('contact',area('message','বার্তা',true),'Contact Form','আপনার বার্তা লিখুন।');
+ shell('<div class="wrap section"><div class="contact-heading">'+heading('GET IN TOUCH','Contact Us')+'</div><div class="contact-grid">'+details+inquiry+'</div></div>','Contact Us');bindForms();
 }
 function account(){
  shell('<div class="wrap section">'+heading('YOUR SPACE','Guest Account','এই ব্রাউজারে আপনার কার্ট ও পছন্দের পণ্য সংরক্ষিত থাকে।')+'<div class="card-actions">'+link('/wishlist','View Wishlist','btn primary')+link('/cart','View Cart','btn outline')+'</div><p>অনলাইন অ্যাকাউন্ট বা লগইন বর্তমানে উপলব্ধ নেই।</p></div>','Guest Account');
