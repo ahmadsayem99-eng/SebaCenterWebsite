@@ -45,6 +45,12 @@
 :root[data-theme="dark"] .product-visual { background: #111c2c; }
 :root[data-theme="dark"] .btn.outline { background: #1b2a40; border-color: #526680; color: #c7dbff; }
 :root[data-theme="dark"] .seo-main h1 { background: linear-gradient(115deg, #192b45, #172438 64%, #1b304c); border-color: #3b526f; color: #e8f0ff; }
+:root[data-theme="dark"] .page-heading,
+:root[data-theme="dark"] .contact-heading { background: linear-gradient(115deg, #192b45, #172438 64%, #1b304c); border-color: #3b526f; }
+:root[data-theme="dark"] .page-heading h1 { color: #e8f0ff; }
+:root[data-theme="dark"] .page-heading .eyebrow { color: #ffbd54; }
+:root[data-theme="dark"] .page-heading::before,
+:root[data-theme="dark"] .contact-heading::before { opacity: .08; }
 :root[data-theme="dark"] .seo-main h2,
 :root[data-theme="dark"] h1,
 :root[data-theme="dark"] h2,
