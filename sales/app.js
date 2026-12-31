@@ -13,7 +13,7 @@ const asset=name=>new URL(name,siteRoot).pathname;
 function href(route){
  const u=new URL(route,'https://local.invalid'); if(!pages)return u.pathname+u.search+u.hash;
  if(/^\/categories\/[a-z-]+\/$/.test(u.pathname))return new URL('.'+u.pathname,siteRoot).pathname;
- if(u.pathname==='/product'&&u.searchParams.get('id'))return new URL('products/'+encodeURIComponent(u.searchParams.get('id'))+'/',siteRoot).pathname;
+ if(u.pathname==='/product'&&u.searchParams.get('id')){const dest=new URL(siteRoot);dest.search=u.search;dest.searchParams.set('page','/product');return dest.pathname+dest.search+u.hash;}
  if(!u.search && !u.hash && ['/contact','/catalog','/custom-pc','/booking','/cart','/wishlist','/account','/about'].includes(u.pathname)) return new URL(u.pathname.slice(1)+'/',siteRoot).pathname;
  const dest=new URL(siteRoot);dest.search=u.search;
  if(u.pathname!=='/')dest.searchParams.set('page',u.pathname);
@@ -28,7 +28,7 @@ function save(key,v){localStorage.setItem(key,JSON.stringify(v))}
 const cart=()=>read('seba-cart',[]), wishes=()=>read('seba-wishlist',[]);
 const cartCount=()=>cart().reduce((n,x)=>n+x.quantity,0);
 let catalog=[];
-async function load(){if(pages){catalog=runtime.catalog||[];return}const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()}
+async function load(){if(pages){try{const r=await fetch(new URL('data/catalog.json',siteRoot),{cache:'no-store'});if(!r.ok)throw Error('Catalog JSON unavailable');const data=await r.json();catalog=Array.isArray(data.products)?data.products.filter(p=>p&&Number.isInteger(Number(p.id))&&String(p.name||'').trim()&&Number.isFinite(Number(p.price))&&Number.isFinite(Number(p.stock))):[]}catch(err){console.warn('SEBA product data could not be loaded; showing an empty catalog.',err);catalog=[]}return}const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()}
 const nav=[['/','Home'],['/catalog','All Products'],[catRoute('laptop'),'Laptops'],[catRoute('desktop'),'Desktops'],[catRoute('accessories'),'Accessories'],['/services','Service & Repair'],['/custom-pc','Custom PC'],['/contact','Contact']];
 function navActive(route){
  const u=new URL(route,'https://local.invalid');
@@ -54,7 +54,7 @@ function notify(s){const n=document.querySelector('#notice');n.textContent=s;n.c
 const sectionHead=(tag,title,sub='',action='')=>'<div class="section-head"><div><span class="eyebrow">'+tag+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+action+'</div>';
 const heading=(tag,title,sub='')=>'<div class="page-heading"><span class="eyebrow">'+tag+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 function categoryGrid(){return '<div class="category-grid">'+categories.map(([id,name,bn])=>link(pages?'/categories/'+id+'/':catRoute(id),'<span class="category-art">'+icon(id)+'</span><strong>'+esc(name)+'</strong><small>'+esc(bn)+'</small>','category')).join('')+'</div>'}
-function image(p){const src=String(p.image||'');return /^https?:\/\//i.test(src)?'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.name)+'">':icon(categoryOf(p))}
+function image(p){const src=String(p.image||'').trim();try{const url=new URL(src,siteRoot);if(url.origin===siteRoot.origin&&url.pathname.startsWith(siteRoot.pathname))return '<img loading="lazy" src="'+esc(url.href)+'" alt="'+esc(p.name)+'">'}catch{}return icon(categoryOf(p))}
 function card(p){
  const saved=wishes().includes(p.id), available=Number(p.stock)>0, prev=Number(p.previousPrice||p.oldPrice||0);
  return '<article class="product-card"><div class="product-visual">'+link('/product?id='+p.id,image(p)+'<span class="sr-only">'+esc(p.name)+'</span>','product-image')+
@@ -131,7 +131,7 @@ function detail(){
  if(!p){shell('<div class="wrap section">'+heading('CATALOG','Product not found')+link('/catalog','Browse products','btn primary')+'</div>','Product not found');return}
  const stock=Number(p.stock)>0;
  shell('<div class="wrap section"><div class="breadcrumb">'+link('/catalog','Catalog')+' / '+esc(categoryName(categoryOf(p)))+'</div><div class="detail-layout"><div class="detail-image">'+image(p)+'</div><div>'+heading(esc(categoryName(categoryOf(p))),esc(p.name))+
- '<p>'+esc([p.brand,p.model].filter(Boolean).join(' · '))+'</p><div class="price large">'+money(p.price)+'</div><p class="stock">'+(stock?'In stock':'Out of stock')+'</p><p>'+esc(p.description||'')+'</p>'+
+ '<p>'+esc([p.brand,p.model].filter(Boolean).join(' · '))+'</p><div class="price large">'+money(p.price)+'</div><p class="stock">'+(stock?'In stock':'Out of stock')+'</p>'+(p.warranty?'<p>Warranty: '+esc(p.warranty)+'</p>':'')+'<p>'+esc(p.description||'')+'</p>'+
  '<div class="card-actions"><button class="btn primary" data-add="'+p.id+'" '+(stock?'':'disabled')+'>Add to Cart</button><button class="btn outline" data-buy="'+p.id+'" '+(stock?'':'disabled')+'>Buy Now</button><button class="wish-button inline '+(wishes().includes(p.id)?'saved':'')+'" data-wish="'+p.id+'" aria-label="Wishlist" aria-pressed="'+wishes().includes(p.id)+'">'+icon('heart')+'</button></div>'+
  external(whatsapp('আমি '+p.name+' সম্পর্কে জানতে চাই।'),'Ask on WhatsApp','text-link')+'</div></div><dl class="specs">'+Object.entries(p.specs||{}).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></div>',p.name);
 }

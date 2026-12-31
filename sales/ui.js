@@ -39,6 +39,7 @@ const shapes={
 export function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[name]||shapes.accessories)+'</svg>'}
 export function categoryOf(p){
  const raw=String(p.category||'').toLowerCase();
+ if(categories.some(([id])=>id===raw))return raw;
  const patterns=[['motherboard',/motherboard|mainboard/],['cooler',/cooler|heatsink/],['graphics',/graphics|gpu|video card/],['psu',/power supply|psu/],['storage',/ssd|hdd|storage|hard disk/],['cpu',/processor|\bcpu\b/],['ram',/\bram\b|memory/],['monitor',/monitor|display/],['keyboard',/keyboard|mouse/],['audio',/headphone|speaker|headset/],['network',/network|router|switch/],['printer',/printer|scanner/],['cables',/cable|connector/],['laptop',/laptop|notebook/],['desktop',/desktop|\bpc\b/],['case',/casing|case/]];
  for(const [id,re] of patterns)if(re.test(raw))return id;
  if(p.group==='laptop'||p.group==='desktop')return p.group;
