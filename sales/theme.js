@@ -16,17 +16,10 @@
   };
 
   setMode(readMode());
-  const addToggle = () => {
-    if (document.getElementById('seba-theme-toggle')) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.id = 'seba-theme-toggle';
-    button.className = 'seba-theme-toggle';
-    button.addEventListener('click', () => setMode(readMode() === 'dark' ? 'normal' : 'dark'));
-    document.body.append(button);
-    setMode(readMode());
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addToggle, { once: true });
-  else addToggle();
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest('#seba-theme-toggle')) return;
+    setMode(readMode() === 'dark' ? 'normal' : 'dark');
+  });
   window.addEventListener('storage', event => { if (event.key === storageKey) setMode(readMode()); });
 })();
