@@ -39,7 +39,7 @@ function navActive(route){
 function shell(content,title='SEBA Sales & Servicing Center'){
  if(!pages||(path!=='/' && !document.documentElement.dataset.route))document.title=title==='SEBA Sales & Servicing Center'?title:title+' | SEBA';
  app.innerHTML='<a class="skip" href="#main">মূল কনটেন্টে যান</a><div class="utility"><div class="wrap"><span>Chawkbazar, Dhaka · Computer Sales & Service</span><a href="tel:+8801734206585">Call: 01734206585</a></div></div>'+
- '<header class="site-header"><div class="wrap header-row">'+link('/','<span class="brand-mark">S</span><span class="brand-text"><b>SEBA</b><small>SALES & SERVICING CENTER</small></span>','brand')+
+ '<header class="site-header"><div class="wrap header-row">'+link('/','<img class="brand-logo" src="' + asset('seba-logo.svg') + '" alt="SEBA Sales & Servicing Center" width="310" height="64">','brand')+
  '<form class="search" id="global-search">'+icon('search')+'<input name="q" aria-label="পণ্য খুঁজুন" placeholder="Search products, brands, components…" value="'+esc(path==='/catalog'?(params.get('q')||''):'')+'"><button>Search</button></form>'+
  '<div class="header-actions">'+[['/account','user','Account'],['/wishlist','heart','Wishlist'],['/cart','cart','Cart']].map(([r,i,t])=>link(r,icon(i)+'<span>'+t+'</span>'+(i==='cart'?'<b class="count">'+cartCount()+'</b>':''),'action')).join('')+'</div>'+
  '<button class="menu-toggle" aria-label="Navigation menu" aria-expanded="false">'+icon('menu')+'</button></div>'+
