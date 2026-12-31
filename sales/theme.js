@@ -38,7 +38,7 @@
   };
 
   setMode(readMode());
-  document.addEventListener('DOMContentLoaded', () => syncLinks(readMode()), { once: true });
+  document.addEventListener('DOMContentLoaded', () => setMode(readMode()), { once: true });
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest('#seba-theme-toggle')) return;
