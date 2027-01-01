@@ -45,4 +45,6 @@
     setMode(readMode() === 'dark' ? 'normal' : 'dark');
   });
   window.addEventListener('storage', event => { if (event.key === storageKey) setMode(readMode()); });
+
+  import('./language.js');
 })();
