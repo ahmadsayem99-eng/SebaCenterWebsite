@@ -136,3 +136,54 @@
 :root:not([data-theme="dark"]) .seo-footer {
   background: #d9e1ea;
 }
+
+/* Deep theme contrast for controls and branded text that otherwise keeps
+   the light-theme surface or ink colors from style.css. */
+:root[data-theme="dark"] .filters,
+:root[data-theme="dark"] .brand-chip,
+:root[data-theme="dark"] .wish-button,
+:root[data-theme="dark"] .detail-image,
+:root[data-theme="dark"] .empty-icon {
+  color: #e7edf8;
+  background: #172438;
+  border-color: #455670;
+}
+:root[data-theme="dark"] .filters label,
+:root[data-theme="dark"] .form-grid label,
+:root[data-theme="dark"] .cart-row label { color: #e7edf8; }
+:root[data-theme="dark"] .filters input,
+:root[data-theme="dark"] .filters select,
+:root[data-theme="dark"] .form-grid input,
+:root[data-theme="dark"] .form-grid select,
+:root[data-theme="dark"] .form-grid textarea,
+:root[data-theme="dark"] .cart-row input {
+  color: #f0f4fb;
+  background-color: #101b2d;
+  border-color: #52647d;
+}
+:root[data-theme="dark"] .filters input::placeholder,
+:root[data-theme="dark"] .form-grid input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #b9c6d9; opacity: 1; }
+:root[data-theme="dark"] .section-head .eyebrow { color: #91baff; }
+:root[data-theme="dark"] .page-heading .eyebrow { color: #ffbd54; }
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .brand-logo,
+:root[data-theme="dark"] .action .icon,
+:root[data-theme="dark"] .menu-toggle,
+:root[data-theme="dark"] .service-card .icon,
+:root[data-theme="dark"] .service-card span,
+:root[data-theme="dark"] .price { color: #91baff; }
+:root[data-theme="dark"] .brand-logo { filter: brightness(1.4); }
+:root[data-theme="dark"] .section-head h2,
+:root[data-theme="dark"] .contact-info h2 { color: #e8f0ff; }
+:root[data-theme="dark"] body:has(.contact-heading) .contact-heading {
+  color: #e7edf8;
+  background: linear-gradient(115deg, #192b45, #172438 64%, #1b304c);
+  border-color: #3b526f;
+}
+:root[data-theme="dark"] .stock { color: #a8f0c6; background: #123b2d; }
+:root[data-theme="dark"] .stock.out { color: #ffc1cb; background: #49202a; }
+:root[data-theme="dark"] .product-visual { color: #c7dbff; }
+:root[data-theme="dark"] .seo-grid article a,
+:root[data-theme="dark"] .seo-main a,
+:root[data-theme="dark"] .seo-directory a { color: #9bc2ff; }
