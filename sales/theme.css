@@ -164,7 +164,8 @@
 :root[data-theme="dark"] .filters input::placeholder,
 :root[data-theme="dark"] .form-grid input::placeholder,
 :root[data-theme="dark"] textarea::placeholder { color: #b9c6d9; opacity: 1; }
-:root[data-theme="dark"] .section-head .eyebrow { color: #91baff; }
+:root[data-theme="dark"] .section-head .eyebrow,
+:root[data-theme="dark"] .seo-directory .eyebrow { color: #91baff; }
 :root[data-theme="dark"] .page-heading .eyebrow { color: #ffbd54; }
 :root[data-theme="dark"] .brand,
 :root[data-theme="dark"] .brand-logo,
