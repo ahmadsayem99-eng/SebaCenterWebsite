@@ -85,3 +85,54 @@
 @media (max-width: 480px) {
   .seba-theme-toggle { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); min-height: 42px; padding: 8px 12px; }
 }
+
+
+/* A softer light theme for comfortable browsing. */
+:root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --ink: #1c2a40;
+  --muted: #56667d;
+  --line: #c8d2df;
+  --paper: #f0f3f7;
+  --wash: #e6ebf1;
+  --s-ink: #1c2a40;
+  --s-muted: #56667d;
+  --s-line: #c8d2df;
+}
+:root:not([data-theme="dark"]) body {
+  color: #1c2a40;
+  background-color: #e6ebf1;
+  background-image: radial-gradient(ellipse at 10% 0%, #f1f4f8 0%, transparent 48%), linear-gradient(145deg, #e8edf3 0%, #e2e8ef 100%);
+}
+:root:not([data-theme="dark"]) .site-header,
+:root:not([data-theme="dark"]) .seo-header {
+  background: #e1e7ef;
+  border-color: #c8d2df;
+}
+:root:not([data-theme="dark"]) .search,
+:root:not([data-theme="dark"]) .category,
+:root:not([data-theme="dark"]) .service-card,
+:root:not([data-theme="dark"]) .product-card,
+:root:not([data-theme="dark"]) .empty,
+:root:not([data-theme="dark"]) .form-panel,
+:root:not([data-theme="dark"]) .contact-info,
+:root:not([data-theme="dark"]) .cart-rows,
+:root:not([data-theme="dark"]) .seo-grid article,
+:root:not([data-theme="dark"]) .seo-contact {
+  background: #f1f4f8;
+  border-color: #c8d2df;
+}
+:root:not([data-theme="dark"]) input,
+:root:not([data-theme="dark"]) select,
+:root:not([data-theme="dark"]) textarea {
+  background-color: #f7f9fb;
+  border-color: #c3cedc;
+}
+:root:not([data-theme="dark"]) .band {
+  background: #dce4ed;
+  border-color: #c8d2df;
+}
+:root:not([data-theme="dark"]) footer,
+:root:not([data-theme="dark"]) .seo-footer {
+  background: #d9e1ea;
+}
