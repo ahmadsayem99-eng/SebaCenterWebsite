@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEBA Admin | Sales &amp; Servicing Center</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script type="module" src="/admin/theme.js"></script>
+  <script type="module" src="/admin/app.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidebar">
+      <div class="brand"><span class="mark">S</span><span class="brand-name">SEBA<small>Business Admin</small></span></div>
+      <nav id="navigation" aria-label="অ্যাডমিন মেনু"></nav>
+    </aside>
+    <div class="workspace">
+      <header>
+        <button id="toggle" aria-label="মেনু দেখান বা লুকান" aria-expanded="true">☰</button>
+        <div><b>SEBA Sales &amp; Servicing Center</b><small id="session-label">কর্মী ব্যবস্থাপনা</small></div>
+        <div class="header-actions" aria-label="দ্রুত তথ্য যোগ">
+          <button class="primary" data-quick="products">পণ্য যোগ</button>
+          <button class="primary" data-quick="customers">গ্রাহক যোগ</button>
+          <button class="primary" data-quick="repair_jobs">রিপেয়ার জব</button>
+          <button class="primary" data-quick="sale">নতুন বিক্রি</button>
+          <button class="primary" data-quick="purchase">নতুন ক্রয়</button>
+          <button class="primary" data-quick="expense">খরচ যোগ</button>
+          <a class="minor sales-link" href="https://ahmadsayem99-eng.github.io/SebaCenterWebsite/sales/">মূল Website</a>
+          <button id="profile-photo" class="profile-avatar profile-button" type="button" title="Gmail প্রোফাইল ছবি যোগ বা বদলান" aria-label="প্রোফাইল ছবি যোগ বা বদলান"><span id="profile-initials">S</span><img id="profile-image" alt="আপনার প্রোফাইল ছবি" hidden></button>
+          <input id="profile-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <details id="language-picker" class="language-picker">
+            <summary id="language-toggle" class="minor" aria-label="ভাষা নির্বাচন">🌐 বাংলা</summary>
+            <div class="language-menu" role="menu" aria-label="ভাষা নির্বাচন">
+              <button type="button" role="menuitemradio" data-language="bn">বাংলা</button>
+              <button type="button" role="menuitemradio" data-language="en">English</button>
+            </div>
+          </details>
+          <button id="theme-toggle" class="minor theme-toggle" type="button" aria-label="রঙের থিম বদলান"></button>
+          <button id="logout" class="minor" type="button">লগআউট</button>
+        </div>
+      </header>
+      <main id="content" aria-live="polite"><p>ডেটা লোড হচ্ছে…</p></main>
+    </div>
+  </div>
+  <script type="module" src="/admin/language.js"></script>
+</body>
+</html>

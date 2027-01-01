@@ -1,0 +1,4 @@
+/_backend/data/
+/.env
+/.env.*
+!/.env.example

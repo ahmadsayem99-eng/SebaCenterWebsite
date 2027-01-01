@@ -28,7 +28,22 @@ function save(key,v){localStorage.setItem(key,JSON.stringify(v))}
 const cart=()=>read('seba-cart',[]), wishes=()=>read('seba-wishlist',[]);
 const cartCount=()=>cart().reduce((n,x)=>n+x.quantity,0);
 let catalog=[];
-async function load(){if(pages){try{const r=await fetch(new URL('data/catalog.json',siteRoot),{cache:'no-store'});if(!r.ok)throw Error('Catalog JSON unavailable');const data=await r.json();catalog=Array.isArray(data.products)?data.products.filter(p=>p&&Number.isInteger(Number(p.id))&&String(p.name||'').trim()&&Number.isFinite(Number(p.price))&&Number.isFinite(Number(p.stock))):[]}catch(err){console.warn('SEBA product data could not be loaded; showing an empty catalog.',err);catalog=[]}return}const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()}
+async function load(){
+ if(pages){
+  const valid=products=>Array.isArray(products)?products.filter(p=>p&&Number.isInteger(Number(p.id))&&String(p.name||'').trim()&&Number.isFinite(Number(p.price))&&Number.isFinite(Number(p.stock))):[];
+  const apiBase=String(runtime.publicApiBase||'').trim();
+  if(apiBase){
+   try{
+    const api=new URL(apiBase);if(api.protocol!=='https:')throw Error('Public product API must use HTTPS');
+    const response=await fetch(new URL('/api/content',api),{cache:'no-store',mode:'cors'});if(!response.ok)throw Error('Public product API returned '+response.status);
+    const data=await response.json();if(!Array.isArray(data.products))throw Error('Public product API response is invalid');
+    catalog=valid(data.products.map(p=>({...p,id:Number(p.id),price:Number(p.selling_paisa)/100,stock:Number(p.stock)})));return;
+   }catch(err){console.warn('SEBA public product API unavailable; using the static catalog fallback.',err)}
+  }
+  try{const r=await fetch(new URL('data/catalog.json',siteRoot),{cache:'no-store'});if(!r.ok)throw Error('Catalog JSON unavailable');const data=await r.json();catalog=valid(data.products)}catch(err){console.warn('SEBA product data could not be loaded; showing an empty catalog.',err);catalog=[]}return
+ }
+ const r=await fetch('/api/products');if(!r.ok)throw Error('Catalog unavailable');catalog=await r.json()
+}
 const nav=[['/','Home'],['/catalog','All Products'],[catRoute('laptop'),'Laptops'],[catRoute('desktop'),'Desktops'],[catRoute('accessories'),'Accessories'],['/services','Service & Repair'],['/custom-pc','Custom PC'],['/contact','Contact']];
 function navActive(route){
  const u=new URL(route,'https://local.invalid');

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>নিরাপদ লগইন | SEBA Admin</title>
+  <link rel="icon" type="image/svg+xml" href="/admin/favicon.svg">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script type="module" src="/admin/theme.js"></script>
+  <script type="module" src="/admin/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand login-brand"><span class="mark">S</span><span class="brand-name">SEBA<small>অফিস ব্যবস্থাপনা</small></span></div>
+    <details id="language-picker" class="language-picker login-language">
+      <summary id="language-toggle" class="minor" aria-label="ভাষা নির্বাচন">🌐 বাংলা</summary>
+      <div class="language-menu" role="menu" aria-label="ভাষা নির্বাচন">
+        <button type="button" role="menuitemradio" data-language="bn">বাংলা</button>
+        <button type="button" role="menuitemradio" data-language="en">English</button>
+      </div>
+    </details>
+    <button id="theme-toggle" class="minor theme-toggle login-theme" type="button" aria-label="রঙের থিম বদলান"></button>
+    <h1>কর্মী লগইন</h1>
+    <p>অনুমোদিত অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
+    <form id="login-form" autocomplete="on">
+      <label>কর্মী ইমেইল<input name="email" type="email" autocomplete="username" required maxlength="190"></label>
+      <label>পাসওয়ার্ড<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="primary" type="submit">নিরাপদে লগইন</button>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <a class="sales-link" href="https://ahmadsayem99-eng.github.io/SebaCenterWebsite/sales/">মূল Sales Website</a>
+  </main>
+  <script type="module" src="/admin/language.js"></script>
+</body>
+</html>

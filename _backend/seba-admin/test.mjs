@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process';
+import net from 'node:net';
+import { initialize, mutate, businessData } from './business.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+test('local overview and business database initialization', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'seba-admin-test-'));
+  let child;
+  try {
+    const legacy = new DatabaseSync(path.join(dir, 'seba.sqlite'));
+    legacy.exec('CREATE TABLE products(id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+    legacy.prepare('INSERT INTO products VALUES (?,?)').run(1, JSON.stringify({
+      name:'Test product', category:'Laptop', price:1200, purchasePrice:900, stock:3
+    }));
+    legacy.close();
+    const probe = net.createServer();
+    await new Promise(resolve => probe.listen(0,'127.0.0.1',resolve));
+    const port = probe.address().port;
+    await new Promise(resolve => probe.close(resolve));
+    const env = {...process.env, SEBA_DATA_DIR:dir, SEBA_ADMIN_PORT:String(port), SEBA_ADMIN_EMAIL:'ahmadsayem99@gmail.com', SEBA_ADMIN_PASSWORD:'test-password-123'};
+    child = spawn(process.execPath,[path.join(here,'server.mjs')],{env,stdio:['ignore','pipe','pipe']});
+    await new Promise((resolve,reject) => {
+      child.stdout.on('data',chunk => { if (String(chunk).includes('session login required')) resolve(); });
+      child.once('error',reject);
+      child.once('exit',code => reject(Error('Server exited: ' + code)));
+    });
+    const base = 'http://127.0.0.1:' + port;
+    assert.equal((await fetch(base + '/admin/',{redirect:'manual'})).status,302);
+    assert.equal((await fetch(base + '/admin/api/overview')).status,401);
+    assert.equal((await fetch(base + '/admin/login')).status,200);
+    const signIn = async (email,password) => fetch(base+'/admin/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-SEBA-Request':'1'},body:JSON.stringify({email,password})});
+    assert.equal((await signIn('ahmadsayem99@gmail.com','bad-password')).status,401);
+    const owner = await signIn('ahmadsayem99@gmail.com','test-password-123');
+    assert.equal(owner.status,200);
+    assert.equal((await owner.json()).user.isOwner,true);
+    assert.equal((await signIn('someone-else@example.com','test-password-123')).status,401);
+    const ownerCookie = owner.headers.get('set-cookie').split(';')[0];
+    const ownerHeaders = {'Cookie':ownerCookie,'Content-Type':'application/json','X-SEBA-Request':'1'};
+    assert.equal((await fetch(base+'/admin/api/users',{method:'PATCH',headers:ownerHeaders,body:JSON.stringify({id:1,active:false})})).status,400);
+    const overview = async (headers=ownerHeaders) => (await fetch(base + '/admin/api/overview',{headers})).json();
+    const before = await overview();
+    assert.equal(before.source,'legacy');
+    assert.equal(before.products.length,1);
+    assert.equal(before.salesTotal,null);
+    const createdStaff = await fetch(base+'/admin/api/users',{method:'POST',headers:ownerHeaders,body:JSON.stringify({email:'staff@example.com',name:'Test Staff',role:'staff',password:'staff-password-123'})});
+    assert.equal(createdStaff.status,201);
+    const secondAdmin = await fetch(base+'/admin/api/users',{method:'POST',headers:ownerHeaders,body:JSON.stringify({email:'other-admin@example.com',name:'Other Admin',role:'admin',password:'other-admin-password-123'})});
+    assert.equal(secondAdmin.status,400);
+    const staffLogin=await signIn('staff@example.com','staff-password-123');
+    const staffCookie=staffLogin.headers.get('set-cookie').split(';')[0];
+    const staffHeaders={Cookie:staffCookie,'Content-Type':'application/json','X-SEBA-Request':'1'};
+    assert.equal(staffLogin.status,200);
+    const staffOverview=await overview(staffHeaders);
+    assert.equal(Object.hasOwn(staffOverview,'salesTotal'),false);
+    assert.equal((await fetch(base+'/admin/api/users',{headers:staffHeaders})).status,403);
+    assert.equal((await fetch(base+'/admin/api/users/2/password',{method:'POST',headers:staffHeaders,body:JSON.stringify({password:'another-password-123'})})).status,403);
+    const purchasePayment=await fetch(base+'/admin/api/operation',{method:'POST',headers:staffHeaders,body:JSON.stringify({action:'payment',request_id:'staff-purchase-payment',values:{kind:'purchase',id:1,amount:1,method:'Cash'}})});
+    assert.equal(purchasePayment.status,403);
+    const productWrite=await fetch(base+'/admin/api/operation',{method:'POST',headers:staffHeaders,body:JSON.stringify({action:'save',entity:'products',request_id:'staff-product-write',values:{name:'Unauthorized'}})});
+    assert.equal(productWrite.status,403);
+    assert.equal((await fetch(base+'/admin/api/operation',{method:'POST',headers:{Cookie:ownerCookie,'Content-Type':'application/json'},body:JSON.stringify({action:'initialize',request_id:'no-csrf'})})).status,403);
+    const denied=await fetch(base+'/admin/api/operation',{method:'POST',headers:staffHeaders,body:JSON.stringify({action:'initialize',request_id:'staff-init'})});
+    assert.equal(denied.status,403);
+    const staffRowBefore=(await (await fetch(base+'/admin/api/users',{headers:ownerHeaders})).json()).users.find(x=>x.email==='staff@example.com');
+    const disableStaff=await fetch(base+'/admin/api/users',{method:'PATCH',headers:ownerHeaders,body:JSON.stringify({id:staffRowBefore.id,active:false})});
+    assert.equal(disableStaff.status,200);
+    assert.equal((await signIn('staff@example.com','staff-password-123')).status,401);
+    assert.equal((await fetch(base+'/admin/api/users',{method:'PATCH',headers:ownerHeaders,body:JSON.stringify({id:staffRowBefore.id,active:true})})).status,200);
+    const activeStaffLogin=await signIn('staff@example.com','staff-password-123');
+    const activeStaffHeaders={Cookie:activeStaffLogin.headers.get('set-cookie').split(';')[0],'Content-Type':'application/json','X-SEBA-Request':'1'};
+    assert.equal((await fetch(base + '/admin/',{headers:{Cookie:ownerCookie},redirect:'manual'})).status,200);
+    const init = spawnSync(process.execPath,[path.join(here,'init.mjs')],{env,encoding:'utf8'});
+    assert.equal(init.status,0,init.stderr);
+    const after = await overview();
+    assert.equal(after.source,'admin');
+    assert.equal(after.inventoryValue,270000);
+    assert.equal(after.salesTotal,0);
+    assert.equal(after.products[0].name,'Test product');
+    const saveProduct = async (name,publication,requestId) => fetch(base+'/admin/api/operation',{method:'POST',headers:ownerHeaders,body:JSON.stringify({action:'save',entity:'products',request_id:requestId,values:{name,sku:requestId,selling_paisa:1200,purchase_paisa:700,stock:3,active:1,publication}})});
+    assert.equal((await saveProduct('Public test product','Published','publish-public-product')).status,200);
+    assert.equal((await saveProduct('Draft test product','Draft','save-draft-product')).status,200);
+    const publicResponse=await fetch(base+'/api/content',{headers:{Origin:'https://ahmadsayem99-eng.github.io'}});
+    assert.equal(publicResponse.status,200);
+    assert.equal(publicResponse.headers.get('access-control-allow-origin'),'https://ahmadsayem99-eng.github.io');
+    const publicPayload=await publicResponse.json();
+    assert.equal(publicPayload.products.some(p=>p.name==='Public test product'),true);
+    assert.equal(publicPayload.products.some(p=>p.name==='Draft test product'),false);
+    assert.equal(Object.hasOwn(publicPayload.products.find(p=>p.name==='Public test product'),'purchase_paisa'),false);
+    assert.equal((await fetch(base+'/api/content',{headers:{Origin:'https://example.com'}})).status,403);
+    const preflight=await fetch(base+'/api/content',{method:'OPTIONS',headers:{Origin:'https://ahmadsayem99-eng.github.io','Access-Control-Request-Method':'GET'}});
+    assert.equal(preflight.status,204);
+    const staffBusiness=await (await fetch(base+'/admin/api/business',{headers:activeStaffHeaders})).json();
+    assert.equal(Object.hasOwn(staffBusiness.products[0],'purchase_paisa'),false);
+    const staffRow=(await (await fetch(base+'/admin/api/users',{headers:ownerHeaders})).json()).users.find(x=>x.email==='staff@example.com');
+    const passwordReset=await fetch(base+'/admin/api/users/'+staffRow.id+'/password',{method:'POST',headers:ownerHeaders,body:JSON.stringify({password:'staff-password-456'})});
+    assert.equal(passwordReset.status,200);
+    assert.equal((await fetch(base+'/admin/api/session',{headers:activeStaffHeaders})).status,401);
+    const newStaffLogin=await signIn('staff@example.com','staff-password-456');
+    assert.equal(newStaffLogin.status,200);
+    const newStaffCookie=newStaffLogin.headers.get('set-cookie').split(';')[0];
+    const authDb=new DatabaseSync(path.join(dir,'auth.sqlite'));
+    authDb.prepare('UPDATE admin_sessions SET expires_at=0').run();
+    authDb.close();
+    assert.equal((await fetch(base+'/admin/api/session',{headers:{Cookie:newStaffCookie}})).status,401);
+    const repeat = spawnSync(process.execPath,[path.join(here,'init.mjs')],{env,encoding:'utf8'});
+    assert.notEqual(repeat.status,0);
+  } finally {
+    if (child && child.exitCode === null) {
+      const ended = new Promise(resolve => child.once('exit',resolve));
+      child.kill();
+      await ended;
+    }
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('business records, stock, payments and repeated sale requests', () => {
+  const dir=mkdtempSync(path.join(os.tmpdir(),'seba-business-test-'));
+  try {
+    const legacy=new DatabaseSync(path.join(dir,'seba.sqlite'));
+    legacy.exec('CREATE TABLE products(id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+    legacy.close();
+    initialize(dir);
+    let sequence=0;
+    const run=(action,extra={})=>mutate(dir,{action,request_id:'test-'+(++sequence),...extra});
+    const category=run('save',{entity:'categories',values:{name:'Laptop'}}).id;
+    const product=run('save',{entity:'products',values:{name:'Test',category_id:category,purchase_paisa:800,selling_paisa:1000,minimum_stock:2}}).id;
+    const customer=run('save',{entity:'customers',values:{name:'Customer'}}).id;
+    run('stock',{values:{product_id:product,mode:'in',quantity:4,reason:'Opening'}});
+    const request={action:'sale',request_id:'sale-once',values:{customer_id:customer,items:[{product_id:product,quantity:2}],paid:500,method:'Cash'}};
+    const sale=mutate(dir,request);
+    assert.deepEqual(mutate(dir,request),sale);
+    let data=businessData(dir);
+    assert.equal(data.products[0].stock,2);
+    assert.equal(data.sales[0].total_paisa,200000);
+    assert.equal(data.payments[0].amount_paisa,50000);
+    assert.throws(()=>run('sale',{values:{customer_id:customer,items:[{product_id:product,quantity:3}]}}));
+    data=businessData(dir);
+    assert.equal(data.sales.length,1);
+    assert.equal(data.products[0].stock,2);
+    run('payment',{values:{kind:'sale',id:sale.id,amount:1500,method:'Bank'}});
+    assert.throws(()=>run('payment',{values:{kind:'sale',id:sale.id,amount:1,method:'Cash'}}));
+    const repair=run('save',{entity:'repair_jobs',values:{customer_id:customer,device_type:'Laptop',reported_problem:'No display',parts_cost_paisa:500,service_charge_paisa:300,status:'Received'}}).id;
+    run('payment',{values:{kind:'repair',id:repair,amount:200,method:'Cash'}});
+    const supplier=run('save',{entity:'suppliers',values:{name:'Supplier'}}).id;
+    run('purchase',{values:{supplier_id:supplier,items:[{product_id:product,quantity:2,unit_cost:900}],paid:0}});
+    assert.equal(businessData(dir).products[0].stock,4);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});

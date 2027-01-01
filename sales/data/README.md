@@ -38,3 +38,4 @@ Example object (format demonstration only; replace it with real product details 
 ```
 
 The example values are placeholders, not an actual offer. Add product photos to `sales/assets/products/` and commit the JSON and photo together. Then push the changes to GitHub; GitHub Pages will publish them automatically. If no products exist yet, keep `products` as an empty array. A missing or invalid JSON file falls back to the existing empty-catalog message.
+When an HTTPS backend is deployed, `sales/runtime.js` can use its public `/api/content` endpoint via the non-secret `publicApiBase` setting. That endpoint must expose published products only. Leave the setting empty to use this static JSON catalog. GitHub Pages cannot run the Node admin server or SQLite itself.
