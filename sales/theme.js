@@ -30,13 +30,13 @@
     try { document.cookie = storageKey + '=' + mode + '; Path=/SebaCenterWebsite/sales/; Max-Age=31536000; SameSite=Lax'; } catch {}
     const button = document.getElementById('seba-theme-toggle');
     if (button) {
-      button.textContent = mode === 'dark' ? '☀ Normal mode' : '☾ Dark mode';
-      button.setAttribute('aria-label', mode === 'dark' ? 'Switch to normal mode' : 'Switch to dark mode');
+      const bengali = document.documentElement.lang === 'bn';
+      button.textContent = mode === 'dark' ? (bengali ? '◑ কোমল' : '◑ Soft') : (bengali ? '◐ গভীর' : '◐ Deep');
+      button.setAttribute('aria-label', mode === 'dark' ? (bengali ? 'কোমল মুডে যান' : 'Switch to soft mode') : (bengali ? 'গভীর মুডে যান' : 'Switch to deep mode'));
       button.setAttribute('aria-pressed', String(mode === 'dark'));
     }
     syncLinks(mode);
   };
-
   setMode(readMode());
   document.addEventListener('DOMContentLoaded', () => setMode(readMode()), { once: true });
   document.addEventListener('click', event => {
@@ -45,6 +45,5 @@
     setMode(readMode() === 'dark' ? 'normal' : 'dark');
   });
   window.addEventListener('storage', event => { if (event.key === storageKey) setMode(readMode()); });
-
   import('./language.js');
 })();
